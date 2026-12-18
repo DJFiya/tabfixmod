@@ -3,7 +3,9 @@
 	"package": "ca.daevik.tabfixmod.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"TabNavigationMixin"
+		"KeyboardHandlerMixin",
+		"ScreenAccessor",
+		"AbstractContainerScreenAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1
