@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "tabfixmod",
+	"version": "${version}",
+	"name": "TabFix",
+	"description": "Inventory slot navigation uses your List Players key instead of hardcoded Tab, so Tab works as a hotbar key again.",
+	"authors": ["Daevik"],
+	"contact": {
+		"homepage": "https://daevik.ca"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/tabfixmod/icon.png",
+	"environment": "client",
+	"mixins": [
+		{
+			"config": "tabfixmod.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25"
+	}
+}
