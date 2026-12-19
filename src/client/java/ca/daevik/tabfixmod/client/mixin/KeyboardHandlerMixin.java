@@ -2,6 +2,8 @@ package ca.daevik.tabfixmod.client.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.client.InputType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
@@ -27,6 +29,9 @@ import org.spongepowered.asm.mixin.injection.At;
  * - Tab bound to a hotbar slot: hover-swap into that slot, no navigation.
  * - Raw Tab otherwise (when List Players isn't Tab): ignored.
  * Default setups (List Players = Tab) fall through to vanilla untouched.
+ *
+ * Tab is also stopped from switching the game into keyboard-input mode, because in that
+ * mode slots ignore mouse hover and the hotbar swap would hit the keyboard-focused slot.
  */
 @Mixin(KeyboardHandler.class)
 public abstract class KeyboardHandlerMixin {
@@ -68,6 +73,21 @@ public abstract class KeyboardHandlerMixin {
 		return original.call(screen, event);
 	}
 
+	@WrapOperation(
+		method = "keyPress",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;setLastInputType(Lnet/minecraft/client/InputType;)V")
+	)
+	private void tabfixmod$keepMouseModeOnTab(Minecraft minecraft, InputType type, Operation<Void> original, @Local(argsOnly = true) KeyEvent event) {
+		if (type == InputType.KEYBOARD_TAB
+			&& event.shortcutKey() == TAB
+			&& minecraft.gui.screen() instanceof AbstractContainerScreen<?> screen
+			&& !tabfixmod$isTyping(screen)
+			&& !minecraft.options.keyPlayerList.matches(event)) {
+			return; // Tab is a hotbar key here, not navigation: stay in mouse mode
+		}
+		original.call(minecraft, type);
+	}
+
 	@Unique
 	private static void tabfixmod$navigate(Screen screen, boolean forward) {
 		FocusNavigationEvent.TabNavigation nav = new FocusNavigationEvent.TabNavigation(forward);
@@ -77,6 +97,7 @@ public abstract class KeyboardHandlerMixin {
 			path = screen.nextFocusPath(nav);
 		}
 		if (path != null) {
+			Minecraft.getInstance().setLastInputType(InputType.KEYBOARD_TAB); // show focus outline
 			((ScreenAccessor) screen).tabfixmod$changeFocus(path);
 		}
 	}
